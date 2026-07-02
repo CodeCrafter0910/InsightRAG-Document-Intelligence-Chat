@@ -1,113 +1,156 @@
-# InsightRAG - Chat with Your Documents
+# InsightRAG - Document Intelligence Chat
 
-A document intelligence application built for my internship assignment. Upload any PDF or text file and ask questions about it naturally. The system finds the relevant information and gives you answers with proper source citations.
+A document chat application built for my internship assignment. Upload any PDF or text file and ask questions about it. The system finds relevant information and gives you answers with source citations.
 
-## What it does
+## Overview
 
-Pretty simple - upload your document and start chatting with it. The system:
-- Searches through your document to find relevant sections
-- Generates answers using only the actual content from your file
-- Shows you where each piece of information came from
-- Displays responses in real-time as they generate
-- Remembers your conversation so you can ask follow-up questions
-- Lets you work with multiple documents at once
+This project lets you upload documents and have a conversation with them. You ask questions in plain English, and the system searches through your document to find the relevant parts, then generates an answer based only on what's actually in the file. It also shows you exactly where it found each piece of information.
 
-If the document doesn't contain the answer to your question, it will honestly tell you rather than hallucinating information.
+The main idea is that instead of reading through a long document yourself, you can just ask specific questions and get direct answers.
 
 ## Tech Stack
 
-**Frontend:**
-- React with Vite for fast development
-- Axios for API communication
-- Custom CSS (built my own dark theme without any frameworks)
+Frontend:
+- React with Vite
+- Axios for API calls
+- Custom CSS
 
-**Backend:**
+Backend:
 - Node.js and Express
-- MongoDB Atlas with vector search capability
-- Multer for handling file uploads
-- pdf-parse for extracting text from PDFs
+- MongoDB Atlas for database
+- Multer for file uploads
+- pdf-parse for PDF text extraction
 
-**Machine Learning:**
-- Google Gemini 2.0 Flash for answer generation
-- Gemini embedding-001 for converting text to vectors
+AI/ML:
+- Google Gemini 2.0 Flash for generating answers
+- Gemini embedding-001 for creating embeddings
 - MongoDB Atlas Vector Search with cosine similarity fallback
 
-I picked Gemini because it has a decent free tier and the API is straightforward to use. MongoDB Atlas made sense since it has built-in vector search support.
+I went with Gemini because it has a free tier that's good enough for this project and the API is straightforward. MongoDB Atlas was a natural choice since it has vector search built in.
 
-## How the RAG system works
+## How the System Works
 
-When you upload a document, here's what happens behind the scenes:
+When you upload a document, here's what happens:
 
-1. **Text Extraction** - First I pull out all the text from your PDF or text file
-2. **Chunking** - The text gets split into smaller pieces (around 500 characters each). I made sure to split at sentence boundaries so nothing gets cut off awkwardly. Each chunk overlaps with the next one by about 100 characters to maintain context
-3. **Embedding** - Each chunk gets converted into a vector (basically a list of 768 numbers that represents the meaning of the text) using Google's Gemini embedding model
-4. **Storage** - Both the original text chunks and their vector representations get saved to MongoDB
-5. **Query Processing** - When you ask a question, your question also gets turned into a vector
-6. **Semantic Search** - The system finds the 5 chunks whose vectors are most similar to your question's vector (using either MongoDB's vector search or cosine similarity calculation)
-7. **Answer Generation** - Those 5 chunks get sent to Gemini along with your question, and it generates an answer based only on that context
+1. Text Extraction - The system pulls out all the text from your PDF or text file.
 
-The key insight is that similar meanings produce similar vectors, so we can find relevant information even if the exact words don't match.
+2. Chunking - The text gets split into smaller pieces of about 500 characters each. I made sure to split at sentence boundaries so nothing gets cut off in the middle. Each chunk overlaps with the next one by around 100 characters to keep context between chunks.
 
-## Running this locally
+3. Embedding - Each chunk gets turned into a vector (a list of 768 numbers that represents the meaning of the text) using Google's Gemini embedding model.
 
-You'll need Node.js installed, a MongoDB Atlas account (free tier works fine), and a Gemini API key (also free from Google AI Studio).
+4. Storage - Both the text chunks and their vectors get stored in MongoDB.
 
-**Setting up the backend:**
+5. Query - When you ask a question, your question also gets converted into a vector.
+
+6. Search - The system finds the 5 chunks whose vectors are most similar to your question's vector. It uses MongoDB's vector search if available, otherwise it calculates cosine similarity.
+
+7. Answer Generation - Those 5 chunks get sent to Gemini along with your question. Gemini generates an answer using only the information from those chunks.
+
+The key is that similar meanings produce similar vectors, so the system can find relevant information even if the exact words don't match.
+
+## Setup Instructions
+
+You need Node.js installed on your machine, a MongoDB Atlas account (free tier works), and a Gemini API key (get it free from Google AI Studio).
+
+Backend Setup:
+
 ```bash
 cd server
 npm install
 ```
 
-Create a `.env` file inside the server folder with these values:
+Create a .env file in the server folder with these variables:
+
 ```
-MONGODB_URI=your_mongodb_atlas_connection_string
+MONGODB_URI=your_mongodb_connection_string
 GEMINI_API_KEY=your_gemini_api_key
 PORT=5000
 CLIENT_URL=http://localhost:5173
 ```
 
 Start the server:
+
 ```bash
 npm run dev
 ```
 
-**Setting up the frontend:**
+Frontend Setup:
+
 ```bash
 cd client
 npm install
 npm run dev
 ```
 
-Visit http://localhost:5173 and you should be good to go.
+Open http://localhost:5173 in your browser.
 
-## What's included
+## Features
 
-Core functionality:
-- ✅ Upload documents (PDF or plain text, max 10MB)
-- ✅ Extract and process text
-- ✅ Generate embeddings and store in MongoDB
-- ✅ RAG-based question answering
-- ✅ Responsive web interface
+Core Features:
+- Upload PDF or text files (up to 10MB)
+- Automatic text extraction and processing
+- Generate embeddings and store in MongoDB
+- Answer questions based on document content
+- Responsive web interface
 
-Bonus features:
-- ✅ Source citations (you can see exactly which parts of the document were used)
-- ✅ Streaming responses (answers appear gradually instead of all at once)
-- ✅ Conversation history (ask follow-up questions and it remembers context)
-- ✅ Smart fallbacks (tells you when it can't find relevant info instead of guessing)
-- ✅ Multiple documents (upload several files and switch between them)
+Bonus Features:
+- Source citations showing which parts of the document were used
+- Streaming responses that appear gradually
+- Conversation history so you can ask follow-up questions
+- Smart handling when the document doesn't contain relevant information
+- Support for multiple documents with separate conversations
 
-## Things I would improve with more time
+## What Could Be Better
 
-- **User accounts** - Right now everything is temporary. Adding authentication would let users save their documents and chat history permanently
-- **Better PDF handling** - The current parser works fine for simple PDFs but struggles with tables, multi-column layouts, and images. Something like unstructured.io would handle those better
-- **Hybrid search** - Combining vector search with traditional keyword search (BM25) would make it better at finding specific names, numbers, and exact phrases
-- **Reranking** - After getting the initial results, pass them through a reranking model to pick the absolute best chunks before sending to the LLM
-- **File cleanup** - When someone deletes a document, actually remove the uploaded file from the server to save disk space
+If I had more time to work on this, here are some improvements I would make:
+
+User Authentication - Right now everything is stored temporarily. Adding login functionality would let users save their documents and conversation history permanently.
+
+Better PDF Parsing - The current parser works fine for simple PDFs but doesn't handle tables, multi-column layouts, or images well. Using something like unstructured.io would fix that.
+
+Hybrid Search - Combining vector search with traditional keyword search would make it better at finding exact phrases, names, and numbers.
+
+Reranking - After getting the initial search results, passing them through a reranking model would help pick the absolute best chunks to send to the LLM.
+
+File Management - When a user deletes a document, the uploaded file should also be removed from the server to save disk space.
+
+## MongoDB Vector Search Setup
+
+To use MongoDB Atlas Vector Search (optional but recommended):
+
+1. Go to your MongoDB Atlas cluster
+2. Navigate to the Search tab
+3. Create a new search index on the chunks collection
+4. Use this configuration:
+
+```json
+{
+  "mappings": {
+    "dynamic": false,
+    "fields": {
+      "embedding": {
+        "type": "knnVector",
+        "dimensions": 768,
+        "similarity": "cosine"
+      },
+      "documentId": {
+        "type": "objectId"
+      }
+    }
+  }
+}
+```
+
+If you don't set this up, the system will automatically fall back to calculating cosine similarity in code, which works but is slower.
 
 ## Live Demo
 
-[Deployment link will be added here]
+Deployment link will be added here after deployment.
 
----
+## Author
 
-Built by **Rishabh Khanna** for the InsightRAG internship assignment.
+Built by Rishabh Khanna for the InsightRAG internship assignment.
+
+## Repository
+
+https://github.com/CodeCrafter0910/InsightRAG-Document-Intelligence-Chat
