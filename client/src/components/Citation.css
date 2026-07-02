@@ -1,0 +1,82 @@
+.citations {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+.citations-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 0;
+  width: 100%;
+  text-align: left;
+}
+
+.citations-toggle:hover {
+  color: var(--accent);
+}
+
+.citations-icon {
+  font-size: 14px;
+}
+
+.citations-arrow {
+  margin-left: auto;
+  font-size: 12px;
+  transition: transform 0.2s ease;
+}
+
+.citations-arrow.open {
+  transform: rotate(180deg);
+}
+
+.citations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  animation: fadeIn 0.2s ease;
+}
+
+.citation-item {
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 12px;
+}
+
+.citation-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.citation-badge {
+  background: var(--accent-light);
+  color: var(--accent);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.citation-score {
+  font-size: 11px;
+  color: var(--success);
+  font-weight: 500;
+}
+
+.citation-text {
+  color: var(--text-secondary);
+  line-height: 1.5;
+  font-size: 12px;
+  max-height: 100px;
+  overflow-y: auto;
+}
