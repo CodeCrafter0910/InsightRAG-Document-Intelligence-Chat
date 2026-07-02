@@ -149,7 +149,7 @@ Deployment link will be added here after deployment.
 
 ## Author
 
-Built by Rishabh Khanna for the InsightRAG internship assignment.
+Built by Rishabh Khanna
 
 ## Repository
 
