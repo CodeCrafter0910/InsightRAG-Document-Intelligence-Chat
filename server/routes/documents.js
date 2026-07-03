@@ -46,10 +46,11 @@ router.post('/upload', (req, res, next) => {
 
       res.json({ success: true, document });
     } catch (error) {
+      console.error('Error processing document:', error);
       if (req.file && fs.existsSync(req.file.path)) {
         fs.unlinkSync(req.file.path);
       }
-      res.status(500).json({ success: false, error: 'Failed to process document' });
+      res.status(500).json({ success: false, error: error.message || 'Failed to process document' });
     }
   });
 });
