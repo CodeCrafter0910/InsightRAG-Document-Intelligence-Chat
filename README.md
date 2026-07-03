@@ -145,7 +145,7 @@ If you don't set this up, the system will automatically fall back to calculating
 
 ## Live Demo
 
-Deployment link will be added here after deployment.
+https://insight-rag-document-intelligence-c.vercel.app
 
 ## Author
 
