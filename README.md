@@ -23,7 +23,7 @@ Backend:
 
 AI/ML:
 - Google Gemini 2.0 Flash for generating answers
-- Gemini embedding-001 for creating embeddings
+- Gemini gemini-embedding-2 for creating embeddings
 - MongoDB Atlas Vector Search with cosine similarity fallback
 
 I went with Gemini because it has a free tier that's good enough for this project and the API is straightforward. MongoDB Atlas was a natural choice since it has vector search built in.

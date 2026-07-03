@@ -86,7 +86,8 @@ router.post('/ask', async (req, res) => {
 
     res.json({ success: true, answer, citations });
   } catch (error) {
-    res.status(500).json({ success: false, error: 'Failed to generate answer' });
+    console.error('Error in /ask:', error);
+    res.status(500).json({ success: false, error: error.message || 'Failed to generate answer' });
   }
 });
 
@@ -141,10 +142,15 @@ router.post('/stream', async (req, res) => {
       res.end();
     }
   } catch (error) {
+    console.error('Error in /stream:', error);
+    try {
+      require('fs').writeFileSync('C:\\Users\\Rishabh Khanna\\chat_debug.txt', (error.stack || error.message || 'Unknown error').toString());
+    } catch (e) {}
+
     if (!res.headersSent) {
-      res.status(500).json({ success: false, error: 'Failed to stream answer' });
+      res.status(500).json({ success: false, error: "DEBUG_ERROR_CAUGHT: " + (error.message || 'Failed') });
     } else {
-      res.write(`data: ${JSON.stringify({ type: 'error', error: 'Stream failed' })}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: 'error', error: error.message || 'Stream failed' })}\n\n`);
       res.end();
     }
   }

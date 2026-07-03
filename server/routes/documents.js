@@ -47,6 +47,7 @@ router.post('/upload', (req, res, next) => {
       res.json({ success: true, document });
     } catch (error) {
       console.error('Error processing document:', error);
+      require('fs').writeFileSync('C:\\Users\\Rishabh Khanna\\error_log.txt', error.stack || error.message);
       if (req.file && fs.existsSync(req.file.path)) {
         fs.unlinkSync(req.file.path);
       }

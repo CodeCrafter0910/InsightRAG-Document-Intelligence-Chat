@@ -44,8 +44,19 @@ export async function askQuestionStream(question, documentId, history = [], onTo
     })
 
     if (!response.ok) {
-      const error = await response.json()
-      throw new Error(error.error || 'Failed to get response')
+      let errorMessage = 'Failed to get response';
+      try {
+        const text = await response.text();
+        try {
+          const errorJson = JSON.parse(text);
+          errorMessage = errorJson.error || errorMessage;
+        } catch (e) {
+          errorMessage = text || `HTTP Error ${response.status}`;
+        }
+      } catch (e) {
+        errorMessage = `HTTP Error ${response.status}`;
+      }
+      throw new Error(errorMessage);
     }
 
     const reader = response.body.getReader()

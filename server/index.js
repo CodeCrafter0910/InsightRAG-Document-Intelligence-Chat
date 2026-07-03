@@ -9,7 +9,13 @@ const chatRouter = require('./routes/chat');
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL || '*' }));
+app.use(cors({ 
+  origin: [
+    process.env.CLIENT_URL,
+    'https://insight-rag-document-intelligence-c.vercel.app'
+  ],
+  credentials: true
+}));
 app.use(express.json({ limit: '50mb' }));
 
 app.use((req, res, next) => {
